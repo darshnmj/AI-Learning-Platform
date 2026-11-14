@@ -55,3 +55,51 @@ def course_detail(request,course_id):
     elif request.method == 'DELETE':
         course.delete()
         return Response({'message':'course is deleted'},status=200)
+    
+# Get all subjects and create a new subject
+@api_view(['GET','POST'])
+@permission_classes([IsAuthenticated])
+def subject_list_create(request):
+    # GET: Returns the logged-in user's subjects.
+    if request.method=='GET':
+        subject=Subject.objects.filter(user=request.user)
+        serializer=SubjectSerializer(subject,many=True)
+        return Response(serializer.data,status=200)
+    
+    # POST: Creates a subject and assigns it to the logged-in user.
+    serializer=SubjectSerializer(data=request.data)
+    
+    if serializer.is_valid():
+        serializer.save(user=request.user)
+        return Response(serializer.data,status=200)
+    
+    return Response(serializer.errors,status=400)
+
+@api_view(['GET','PUT','PATCH','DELETE'])
+@permission_classes([IsAuthenticated])
+def subject_detail(request,subject_id):
+    subject=get_object_or_404(
+        Subject,id=subject_id,user=request.user
+    )
+    
+    if request.method=='GET':
+        serializer=SubjectSerializer(subject)
+        return Response(serializer.data,status=200)
+    
+    elif request.method in ['PUT','PATCH']:
+        serializer=SubjectSerializer(
+            subject,
+            data=request.data,
+            partial=(request.method=='PATCH')
+        )
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data,status=200)
+        
+        return Response(serializer.errors,status=400)
+    
+    elif request.method=='DELETE':
+        subject.delete()
+        return Response({'message':'subject is deleted'},status=200)
+    
+    
