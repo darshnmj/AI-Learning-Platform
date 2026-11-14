@@ -10,4 +10,7 @@ urlpatterns = [
     
     path('topics/',views.topic_list_create,name='topic-list-create'),
     path('topics/<uuid:topic_id>/',views.topic_detail,name='topic-detail'),
+    
+    path('notes/',views.note_list_create,name='note-list-create'),
+    path('notes/<uuid:note_id>/',views.note_detail,name='note-detail'),
 ]

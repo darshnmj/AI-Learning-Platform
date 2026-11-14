@@ -154,3 +154,50 @@ def topic_detail(request,topic_id):
         return Response({'message':'topic is deleted'},status=200)
     
     
+# Get all notes and create a new note
+@api_view(['GET','POST'])
+@permission_classes([IsAuthenticated])
+def note_list_create(request):
+    # GET: Returns the logged-in user's notes.
+    if request.method=='GET':
+        note=Note.objects.filter(user=request.user)
+        serializer=NoteSerializer(note,many=True)
+        return Response(serializer.data,status=200)
+    
+    # POST: Creates a note and assigns it to the logged-in user.
+    serializer=NoteSerializer(data=request.data)
+    
+    if serializer.is_valid():
+        serializer.save(user=request.user)
+        return Response(serializer.data,status=200)
+    
+    return Response(serializer.errors,status=400)
+
+# note_detail – Get one particular note by its ID (GET), update it (PUT/PATCH), or delete it (DELETE).
+@api_view(['GET','PUT','PATCH','DELETE'])
+@permission_classes([IsAuthenticated])
+def note_detail(request,note_id):
+    note=get_object_or_404(
+        Note,id=note_id,user=request.user
+    )
+    
+    if request.method=='GET':
+        serializer=NoteSerializer(note)
+        return Response(serializer.data,status=200)
+    
+    elif request.method in ['PUT','PATCH']:
+        serializer=NoteSerializer(
+            note,
+            data=request.data,
+            partial=(request.method=='PATCH')
+        )
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data,status=200)
+        
+        return Response(serializer.errors,status=400)
+    
+    elif request.method=='DELETE':
+        note.delete()
+        return Response({'message':'note is deleted'},status=200)
+    
