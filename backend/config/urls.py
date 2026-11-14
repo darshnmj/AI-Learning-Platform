@@ -22,6 +22,7 @@ from django.conf import settings
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/accounts/',include('accounts.urls')),
+    path('api/learning/',include('learning.urls')),
 ]
 
 urlpatterns+=static(
