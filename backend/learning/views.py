@@ -75,6 +75,7 @@ def subject_list_create(request):
     
     return Response(serializer.errors,status=400)
 
+# subject_detail – Get one particular subject by its ID (GET), update it (PUT/PATCH), or delete it (DELETE).
 @api_view(['GET','PUT','PATCH','DELETE'])
 @permission_classes([IsAuthenticated])
 def subject_detail(request,subject_id):
@@ -101,5 +102,55 @@ def subject_detail(request,subject_id):
     elif request.method=='DELETE':
         subject.delete()
         return Response({'message':'subject is deleted'},status=200)
+    
+    
+    
+# Get all topics and create a new topic
+@api_view(['GET','POST'])
+@permission_classes([IsAuthenticated])
+def topic_list_create(request):
+    # GET: Returns the logged-in user's topics.
+    if request.method=='GET':
+        topic=Topic.objects.filter(subject__user=request.user)    #subject → ForeignKey field name in Topic. user → Field name inside Subject. coz here Topic has no direct user field
+        serializer=TopicSerializer(topic,many=True)
+        return Response(serializer.data,status=200)
+    
+    # POST: Creates a topic and assigns it to the logged-in user.
+    serializer=TopicSerializer(data=request.data)
+    
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data,status=200)
+    
+    return Response(serializer.errors,status=400)
+
+# topic_detail – Get one particular topic by its ID (GET), update it (PUT/PATCH), or delete it (DELETE).
+@api_view(['GET','PUT','PATCH','DELETE'])
+@permission_classes([IsAuthenticated])
+def topic_detail(request,topic_id):
+    #owner ship filtering users subject__user coz topic does not have the direct user
+    topic=get_object_or_404(
+        Topic,id=topic_id,subject__user=request.user                      
+    )
+    
+    if request.method=='GET':
+        serializer=TopicSerializer(topic)
+        return Response(serializer.data,status=200)
+    
+    elif request.method in ['PUT','PATCH']:
+        serializer=TopicSerializer(
+            topic,
+            data=request.data,
+            partial=(request.method=='PATCH')
+        )
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data,status=200)
+        
+        return Response(serializer.errors,status=400)
+    
+    elif request.method=='DELETE':
+        topic.delete()
+        return Response({'message':'topic is deleted'},status=200)
     
     
