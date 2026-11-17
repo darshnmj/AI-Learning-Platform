@@ -6,7 +6,7 @@ from  rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser,FormParser,JSONParser
 from pathlib import Path
 from django.shortcuts import get_object_or_404
-from .services.text_extractor import extract_pdf_text
+from .services.text_extractor import extract_pdf_text,extract_image_text,extract_docx_text,extract_txt_text,extract_pptx_text,extract_xlsx_text
 
 # document_list_create will get all documents and also upload one document 
 @api_view(['GET','POST'])
@@ -30,7 +30,29 @@ def document_list_create(request):
         #Extract text from PDF and save it in database
         if document.file_type == 'pdf':
             document.extracted_text=extract_pdf_text(document.file.path)
-            document.save(update_fields=['extracted_text'])
+            
+        #Extract the text from image
+        elif document.file_type in ['jpg', 'jpeg', 'png']:
+            document.extrcted_text=extract_image_text(document.file.path)
+        
+        #Extract the text from Docx
+        elif document.file_type == 'docx':
+            document.extracted_text=extract_docx_text(document.file.path)
+            
+        #Extract the text from txt
+        elif document.file_type == 'txt':
+            document.extracted_text=extract_txt_text(document.file.path)
+            
+        #Extract the text from pptx
+        elif document.file_type == 'pptx':
+            document.extracted_text=extract_pptx_text(document.file.path)
+
+        #Extract the text from xlsx
+        elif document.file_type == 'xlsx':
+            document.extracted_text=extract_xlsx_text(document.file.path)
+            
+
+        document.save(update_fields=['extracted_text'])
             
             
         return Response(serializer.data,status=201)
