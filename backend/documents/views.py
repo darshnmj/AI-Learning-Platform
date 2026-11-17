@@ -8,6 +8,19 @@ from pathlib import Path
 from django.shortcuts import get_object_or_404
 from .services.text_extractor import extract_pdf_text,extract_image_text,extract_docx_text,extract_txt_text,extract_pptx_text,extract_xlsx_text
 
+
+ALLOWED_FILE_TYPES = [
+    'pdf',
+    'docx',
+    'txt',
+    'pptx',
+    'xlsx',
+    'jpg',
+    'jpeg',
+    'png'
+]
+
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 # document_list_create will get all documents and also upload one document 
 @api_view(['GET','POST'])
 @permission_classes([IsAuthenticated])
@@ -21,9 +34,21 @@ def document_list_create(request):
     serializer=DocumentSerializer(data=request.data)
     if serializer.is_valid():
         uploaded_file=serializer.validated_data['file']
+        file_type=Path(uploaded_file.name).suffix.lower().lstrip('.'),
+        if file_type not in ALLOWED_FILE_TYPES:
+            return Response(
+                {'error': 'Unsupported file format.'},
+                status=400
+            )
+        if uploaded_file.size > MAX_FILE_SIZE:
+            return Response(
+                {'error': 'File size must not exceed 10 MB.'},
+                status=400
+            )
+            
         document=serializer.save(
             user=request.user,
-            file_type=Path(uploaded_file.name).suffix.lower().lstrip('.'),
+            file_type=file_type,
             file_size=uploaded_file.size
             )
         
