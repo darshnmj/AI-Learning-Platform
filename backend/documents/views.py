@@ -7,7 +7,7 @@ from rest_framework.parsers import MultiPartParser,FormParser,JSONParser
 from pathlib import Path
 from django.shortcuts import get_object_or_404
 from .services.text_extractor import extract_pdf_text,extract_image_text,extract_docx_text,extract_txt_text,extract_pptx_text,extract_xlsx_text
-
+from .services.text_chunker import create_document_chunk
 
 ALLOWED_FILE_TYPES = [
     'pdf',
@@ -78,6 +78,7 @@ def document_list_create(request):
             
 
         document.save(update_fields=['extracted_text'])
+        create_document_chunk(document)
             
             
         return Response(serializer.data,status=201)
