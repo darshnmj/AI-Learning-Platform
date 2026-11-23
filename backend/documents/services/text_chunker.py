@@ -1,5 +1,6 @@
 
 from documents.models import DocumentChunk
+from documents.services.embedding_service import generate_embedding
 
 def split_text_into_chunks(text,chunk_size=1000,overlap=200):
     chunks=[]
@@ -20,11 +21,13 @@ def create_document_chunk(document):
     document_chunk=[]
     chunks=split_text_into_chunks(document.extracted_text)
     for index,content in enumerate(chunks):
+        embedding=generate_embedding(content)
         document_chunk.append(
             DocumentChunk(
                 document=document,
                 content=content,
-                chunk_index=index
+                chunk_index=index,
+                embedding=embedding
             )
         )
     

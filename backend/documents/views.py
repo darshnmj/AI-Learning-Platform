@@ -34,7 +34,7 @@ def document_list_create(request):
     serializer=DocumentSerializer(data=request.data)
     if serializer.is_valid():
         uploaded_file=serializer.validated_data['file']
-        file_type=Path(uploaded_file.name).suffix.lower().lstrip('.'),
+        file_type=Path(uploaded_file.name).suffix.lower().lstrip('.')
         if file_type not in ALLOWED_FILE_TYPES:
             return Response(
                 {'error': 'Unsupported file format.'},

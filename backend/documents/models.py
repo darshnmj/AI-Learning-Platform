@@ -3,6 +3,8 @@ import uuid
 from learning.models import Course,Subject,Topic
 from django.conf import settings
 
+from pgvector.django import VectorField
+
 class Document(models.Model):
     id=models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
 
@@ -79,6 +81,7 @@ class DocumentChunk(models.Model):
 
     content=models.TextField()
     chunk_index=models.PositiveIntegerField()
+    embedding=VectorField(dimensions=1536,null=True,blank=True)
     created_at=models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
