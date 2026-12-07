@@ -169,6 +169,8 @@ CORS_ALLOW_ALL_ORIGINS = True
 
 AUTH_USER_MODEL = 'accounts.User'
 
+# This setting tells Django that our project uses the custom User model defined inside the accounts app, instead of Django's default User model.
+
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
