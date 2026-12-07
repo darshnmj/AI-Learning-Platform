@@ -23,7 +23,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/accounts/',include('accounts.urls')),
     path('api/learning/',include('learning.urls')),
-    path('api/documents/',include('documents.urls'))
+    path('api/documents/',include('documents.urls')),
+    path('api/ai/',include('ai_assistant.urls')),
 ]
 
 urlpatterns+=static(

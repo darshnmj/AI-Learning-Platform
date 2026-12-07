@@ -19,6 +19,8 @@ def generate_embedding(text):
     embedding=embedding/np.linalg.norm(embedding)
     return embedding.tolist()
 
+
+# cosine_similarity() is a helper function in your embedding_service.py.
 def cosine_similarity(embedding1, embedding2):
     vector1 = np.array(embedding1)
     vector2 = np.array(embedding2)
