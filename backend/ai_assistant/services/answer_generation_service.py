@@ -1,23 +1,33 @@
 
 from documents.services.embedding_service import client
 
-def generate_answer(question, relevent_chunks):
+def generate_answer(question, relevent_chunks,conversation_history=None):
     context="\n\n".join(
         chunk.content for chunk in relevent_chunks
+    )
+    
+    history="\n".join(
+        f'{message.role}:{message.content}' for message in (conversation_history or [])
     )
     prompt = f"""
     You are an AI learning assistant.
 
-    Answer the user's question using the provided context.
+    Use the conversation history to understand
+    the user's current question and its context.
+
+    Answer the user's question using the provided document context.
 
     If the answer is not available in the context,
     clearly say that the provided documents do not contain
     enough information to answer the question.
 
-    Context:
+    Conversation History:
+    {history}
+
+    Document Context:
     {context}
 
-    Question:
+    Current Question:
     {question}
 
     Answer:

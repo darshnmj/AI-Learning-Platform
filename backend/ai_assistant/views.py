@@ -67,6 +67,7 @@ def conversation_message(request,conversation_id):
         if serializer.is_valid():
             content=serializer.validated_data['content']
 
+            conversation_history=conversation.messages.all().order_by('created_at')      #message is the related name and this is to get the conversation of the context 
             # Save user's message
             user_message=Message.objects.create(
                 conversation=conversation,
@@ -75,7 +76,7 @@ def conversation_message(request,conversation_id):
             )
             
             # Generate AI answer using RAG
-            answer=answer_question(content,user=request.user)
+            answer=answer_question(content,user=request.user,conversation_history=conversation_history)
 
             # Save assistant's answer
             assistant_message=Message.objects.create(
