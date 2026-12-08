@@ -38,3 +38,29 @@ def generate_answer(question, relevent_chunks,conversation_history=None):
         contents=prompt
     )
     return response.text
+
+
+def generate_general_answer(question,converstation_history=None):
+    
+    history='\n'.join(
+        f'{message.role}:{message.content}' for message in (converstation_history or [])
+    )
+    
+    prompt = f"""
+    You are an AI learning assistant.
+
+    Answer the user's question helpfully and naturally.
+
+    Conversation History:
+    {history}
+
+    Current Question:
+    {question}
+
+    Answer:
+    """
+    response=client.models.generate_content(
+        model="gemini-3.8-flash",
+        contents=prompt
+    )
+    return response.text
