@@ -25,6 +25,7 @@ urlpatterns = [
     path('api/learning/',include('learning.urls')),
     path('api/documents/',include('documents.urls')),
     path('api/ai/',include('ai_assistant.urls')),
+    path('api/assessments/',include('assessments.urls')),
 ]
 
 urlpatterns+=static(
