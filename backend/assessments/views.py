@@ -141,6 +141,9 @@ def start_assessment(request,assessment_id):
 # Purpose: This API allows a student to save their selected answer for a question during an active assessment attempt.
 # We'll use the attempt ID and question ID from the URL to identify the records securely.
 
+# Update the existing save_answer view
+# Purpose: Allow students to change their previously saved answers before submitting the assessment.
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def save_answer(request,attempt_id,question_id):
@@ -150,12 +153,19 @@ def save_answer(request,attempt_id,question_id):
     
     serializer=AttemptAnswerSerializer(data=request.data)
     if serializer.is_valid():
-        serializer.save(
+        answer,created=AttemptAnswer.objects.update_or_create(
             attempt=attempt,
-            question=question
+            question=question,
+            # explain this here This defaults dictionary tells Django which field should be updated when an existing answer is found, or set when a new answer is created.
+            defaults={
+                'selected_answer': serializer.validated_data['selected_answer']                      
+            }
         )
-        return Response(serializer.data,status=200)
-    
+        answer_serializer=AttemptAnswerSerializer(answer)
+        return Response(
+            answer_serializer.data,
+            status=201 if created else 200
+        )
     return Response(serializer.errors,status=400)
 
     
@@ -207,3 +217,31 @@ def submit_answer(request,attempt_id):
     return Response(serializer.data,status=200)
             
             
+            
+# Assessment Attempt History API.
+# Purpose: Allows students to retrieve all their previous assessment attempts, including scores, percentages, pass/fail status and submission dates.
+# Overall attempt history – All assessments taken by the student.or logged in user
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def attempt_history(request):
+    attempts=AssessmentAttempt.objects.filter(user=request.user).order_by('-started_at')
+    serializer=AssessmentAttemptSerializer(attempts,many=True)
+    return Response(serializer.data,status=200)
+
+
+# Assessment-Specific History: Shows attempts for one particular assessment.
+# Suppose a student has taken Python Basics (Assessment ID: 1) three times.
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def assessment_attempt_history(request,assessment_id):
+    assessment=get_object_or_404(Assessment,id=assessment_id)
+    attempt=AssessmentAttempt.objects.filter(
+        assessment=assessment,
+        user=request.user
+    ).order_by('-started_at')
+
+    serializer=AssessmentAttemptSerializer(attempt,many=True)
+    return Response(serializer.data,status=200)
+
