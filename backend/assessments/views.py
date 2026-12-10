@@ -2,11 +2,12 @@ from rest_framework.response import Response
 from rest_framework.decorators import api_view,permission_classes
 from rest_framework.permissions import IsAuthenticated
 from .models import AssessmentAttempt,Assessment,Question,AttemptAnswer
-from .serializers import AssessmentSerializer,QuestionCreateSerializer,AssessmentAttemptSerializer,AttemptAnswerSerializer
+from .serializers import AssessmentSerializer,QuestionCreateSerializer,AssessmentAttemptSerializer,AttemptAnswerSerializer,AssessmentAttemptResultSerializer,AttemptAnswerResultSerializer,StudentQuestionSerializer
 from django.shortcuts import get_object_or_404
 from django.db.models import Sum
 from decimal import Decimal
 from django.utils import timezone
+from .utils import is_attempt_expired
 # We use filter() because a user can have multiple assessments.
 # - filter() → Returns multiple matching records (QuerySet).
 # - get() → Returns exactly one matching record. It raises an error if zero or multiple records are found
@@ -67,6 +68,14 @@ def assessment_detail(request,assessment_id):
     return Response(serializer.errors,status=400)
 
 
+# 1. Create question – QuestionCreateSerializer
+# Method: POST
+# Suppose the assessment owner wants to add a question to an assessment.
+
+# 2. Display questions – StudentQuestionSerializer
+# Method: GET
+# Now suppose a student opens the assessment and wants to see its questions.
+
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def question_create(request,assessment_id):
@@ -85,7 +94,7 @@ def question_list(request,assessment_id):
     assessment=get_object_or_404(Assessment,id=assessment_id,user=request.user)
     questions=assessment.questions.all()    #related_name='questions' This lets us retrieve all questions associated with an assessment through the assessment object.
 
-    serializer=QuestionCreateSerializer(questions,many=True)
+    serializer=StudentQuestionSerializer(questions,many=True)
 
     return Response(serializer.data,status=200)
 
@@ -149,9 +158,19 @@ def start_assessment(request,assessment_id):
 def save_answer(request,attempt_id,question_id):
     
     attempt=get_object_or_404(AssessmentAttempt,id=attempt_id,user=request.user,status='in_progress')
+    
+    if is_attempt_expired(attempt):
+        return Response(
+            {'error': 'Assessment time limit has expired.'},
+            status=400
+        )
     question=get_object_or_404(Question,id=question_id,assessment=attempt.assessment)        #assessment=attempt.assessment here the attempt stores the object from the AssessmentAttempt and from taht we get the assessment here
     
-    serializer=AttemptAnswerSerializer(data=request.data)
+    serializer=AttemptAnswerSerializer(
+        data=request.data,
+        context={'question':question}               #Validate the selected answer Currently, your save_answer view accepts a selected_answer. We should ensure that the selected answer actually exists in that question's options.also update the AttemptAnswerSerilizer here
+        )
+    
     if serializer.is_valid():
         answer,created=AttemptAnswer.objects.update_or_create(
             attempt=attempt,
@@ -245,3 +264,29 @@ def assessment_attempt_history(request,assessment_id):
     serializer=AssessmentAttemptSerializer(attempt,many=True)
     return Response(serializer.data,status=200)
 
+
+# Attempt Result Detail API.
+
+# This API will let a student retrieve the detailed result of a specific submitted attempt, including:
+# - Each question.
+# - The student's selected answer.
+# - Whether the answer was correct.
+# - Marks awarded.
+# - The question's explanation.
+# We should also ensure the API doesn't reveal result details for an attempt that hasn't been submitted.
+
+# # Purpose: This view allows a student to retrieve the complete result of a submitted assessment attempt,
+#including overall marks and individual question details.
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def attempt_result(request,attempt_id):
+    attempt=get_object_or_404(
+        AssessmentAttempt,
+        id=attempt_id,
+        user=request.user,
+        status='submitted'
+    )
+    
+    serializer=AssessmentAttemptResultSerializer(attempt)
+    return Response(serializer.data,status=200)

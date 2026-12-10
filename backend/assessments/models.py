@@ -28,6 +28,7 @@ class Assessment(models.Model):
     time_limit=models.PositiveIntegerField(null=True,blank=True,help_text='Time limit in minutes')
     passing_percentage=models.PositiveIntegerField(default=40)
     max_attempts=models.PositiveIntegerField(null=True,blank=True,help_text='Maximum allowed attempts; null means unlimited')
+    is_published = models.BooleanField(default=False)
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
 

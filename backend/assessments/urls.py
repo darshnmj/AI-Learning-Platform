@@ -11,4 +11,5 @@ urlpatterns = [
     path('attempts/<int:attempt_id>/submit/',views.submit_answer,name='submit-assessment'),
     path('attempts/history/',views.attempt_history,name='attempt-history'),
     path('<int:assessment_id>/attempts/history/',views.assessment_attempt_history,name='assessment-attempt-history'),
+    path('attempts/<int:attempt_id>/result/',views.attempt_result,name='attempt-result'),
 ]
