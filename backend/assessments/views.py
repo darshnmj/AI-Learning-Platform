@@ -8,6 +8,7 @@ from django.db.models import Sum
 from decimal import Decimal
 from django.utils import timezone
 from .utils import is_attempt_expired
+from django.db.models import Q                            #Q is provided by Django and is used to create complex database query conditions, such as OR, AND, and NOT.
 # We use filter() because a user can have multiple assessments.
 # - filter() → Returns multiple matching records (QuerySet).
 # - get() → Returns exactly one matching record. It raises an error if zero or multiple records are found
@@ -25,7 +26,9 @@ from .utils import is_attempt_expired
 @permission_classes([IsAuthenticated])
 def assessment_list_create(request):
     if request.method == 'GET':
-        assessment=Assessment.objects.filter(user=request.user)
+        assessment=Assessment.objects.filter(
+            Q(user=request.user) | Q(is_published=True)                       #- Q(user=request.user) → Fetches the logged-in user's assessments.- Q(is_published=True) → Fetches assessments published by anyone.- | → Combines both conditions using OR.
+            )
         serializer=AssessmentSerializer(assessment,many=True)
         return Response(serializer.data,status=200)
     
@@ -45,27 +48,49 @@ def assessment_list_create(request):
 @api_view(['GET','PATCH','DELETE'])
 @permission_classes([IsAuthenticated])
 def assessment_detail(request,assessment_id):
-    assessment=get_object_or_404(Assessment,id=assessment_id,user=request.user)
-
     if request.method == 'GET':
-        serializer=AssessmentSerializer(assessment)
-        return Response(serializer.data,status=200)
-    
+        assessment = get_object_or_404(
+            Assessment.objects.filter(
+                Q(user=request.user) | Q(is_published=True)                      #Allow students to start assessments published by other users, while owners can still start their own assessments.
+            ),
+            id=assessment_id
+        )
+
+        serializer = AssessmentSerializer(assessment)
+        return Response(serializer.data, status=200)
+
     elif request.method == 'PATCH':
-        serializer=AssessmentSerializer(
+        assessment = get_object_or_404(
+            Assessment,
+            id=assessment_id,
+            user=request.user
+        )
+
+        serializer = AssessmentSerializer(
             assessment,
             data=request.data,
             partial=True
         )
+
         if serializer.is_valid():
             serializer.save()
-            return Response(serializer.data,status=200)
-    
+            return Response(serializer.data, status=200)
+
+        return Response(serializer.errors, status=400)
+
     elif request.method == 'DELETE':
+        assessment = get_object_or_404(
+            Assessment,
+            id=assessment_id,
+            user=request.user
+        )
+
         assessment.delete()
-        return Response({'message':'Assessment Delete Successfull'},status=200)
-    
-    return Response(serializer.errors,status=400)
+        return Response(
+            {'message': 'Assessment deleted successfully'},
+            status=200
+        )
+
 
 
 # 1. Create question – QuestionCreateSerializer
@@ -91,7 +116,12 @@ def question_create(request,assessment_id):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def question_list(request,assessment_id):
-    assessment=get_object_or_404(Assessment,id=assessment_id,user=request.user)
+    assessment=get_object_or_404(
+        Assessment.objects.filter(
+            Q(user=request.user) | Q(is_published=True)        #Allow students to retrieve questions from published assessments created by other users.
+        ),
+        id=assessment_id                        
+    )
     questions=assessment.questions.all()    #related_name='questions' This lets us retrieve all questions associated with an assessment through the assessment object.
 
     serializer=StudentQuestionSerializer(questions,many=True)
@@ -113,7 +143,12 @@ def question_list(request,assessment_id):
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def start_assessment(request,assessment_id):
-    assessment=get_object_or_404(Assessment,id=assessment_id,user=request.user)
+    assessment=get_object_or_404(
+        Assessment.objects.filter(
+            Q(user=request.user) | Q(is_published=True)        #Allow students to start assessments published by other users, while owners can still start their own assessments.
+        ),
+        id=assessment_id
+    )
 
     if not assessment.questions.exists():                 #questions is the related name in the questions model
         return Response(
