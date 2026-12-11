@@ -279,7 +279,7 @@ def submit_answer(request,attempt_id):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def attempt_history(request):
-    attempts=AssessmentAttempt.objects.filter(user=request.user).order_by('-started_at')
+    attempts=AssessmentAttempt.objects.filter(user=request.user).select_related('assessment').order_by('-started_at')
     serializer=AssessmentAttemptSerializer(attempts,many=True)
     return Response(serializer.data,status=200)
 

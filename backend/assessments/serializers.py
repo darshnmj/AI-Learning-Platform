@@ -10,7 +10,7 @@
 # 2. Converts incoming JSON into validated Python data that the backend can use.
 
 
-
+   
 # **************************It means the frontend can see these fields, but it cannot change or send values for them to control the backend.**************
 # Direction	What happens?
 # Frontend → Backend	Frontend cannot set read-only fields.

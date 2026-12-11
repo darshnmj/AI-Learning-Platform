@@ -12,8 +12,8 @@ class Course(models.Model):
         related_name='courses'
     )
     
-    title=models.TextField(max_length=255)
-    description=models.CharField(blank=True)
+    title=models.CharField(max_length=255)
+    description=models.TextField(blank=True)
     thumbnail=models.ImageField(
         upload_to='course_thumbnails/',
         blank=True,

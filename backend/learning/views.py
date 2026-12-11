@@ -67,7 +67,10 @@ def subject_list_create(request):
         return Response(serializer.data,status=200)
     
     # POST: Creates a subject and assigns it to the logged-in user.
-    serializer=SubjectSerializer(data=request.data)
+    serializer=SubjectSerializer(
+        data=request.data,
+        context={'request': request}
+        )
     
     if serializer.is_valid():
         serializer.save(user=request.user)
@@ -91,7 +94,8 @@ def subject_detail(request,subject_id):
         serializer=SubjectSerializer(
             subject,
             data=request.data,
-            partial=(request.method=='PATCH')
+            partial=(request.method=='PATCH'),
+            context={'request': request}
         )
         if serializer.is_valid():
             serializer.save()
@@ -115,8 +119,11 @@ def topic_list_create(request):
         serializer=TopicSerializer(topic,many=True)
         return Response(serializer.data,status=200)
     
-    # POST: Creates a topic and assigns it to the logged-in user.
-    serializer=TopicSerializer(data=request.data)
+    # POST: Creates a topic and Its ownership comes through the selected Subject..
+    serializer=TopicSerializer(
+        data=request.data,
+        context={'request': request}
+        )
     
     if serializer.is_valid():
         serializer.save()
@@ -141,7 +148,8 @@ def topic_detail(request,topic_id):
         serializer=TopicSerializer(
             topic,
             data=request.data,
-            partial=(request.method=='PATCH')
+            partial=(request.method=='PATCH'),
+            context={'request': request}
         )
         if serializer.is_valid():
             serializer.save()
@@ -165,7 +173,10 @@ def note_list_create(request):
         return Response(serializer.data,status=200)
     
     # POST: Creates a note and assigns it to the logged-in user.
-    serializer=NoteSerializer(data=request.data)
+    serializer=NoteSerializer(
+        data=request.data,
+        context={'request': request}
+        )
     
     if serializer.is_valid():
         serializer.save(user=request.user)
@@ -189,7 +200,8 @@ def note_detail(request,note_id):
         serializer=NoteSerializer(
             note,
             data=request.data,
-            partial=(request.method=='PATCH')
+            partial=(request.method=='PATCH'),
+            context={'request': request}
         )
         if serializer.is_valid():
             serializer.save()
