@@ -171,14 +171,17 @@ class AttemptAnswerResultSerializer(serializers.ModelSerializer):
         source='question.correct_answer',
         read_only=True
     )    
-    correct_answer=serializers.CharField(
-        source='question.correct_answer',
+    question_type = serializers.CharField(
+        source='question.question_type',
         read_only=True
-    )    
-    
+    )
+    explanation = serializers.CharField(
+        source='question.explanation',
+        read_only=True
+    )
     class Meta:
         model=AttemptAnswer
-        fields=['id','question','question_text','selected_answer','correct_answer','is_correct','marks_awarded','correct_answer']
+        fields=['id','question','question_text','question_type','selected_answer','correct_answer','is_correct','marks_awarded','explanation']
 
 
 class AssessmentAttemptResultSerializer(serializers.ModelSerializer):

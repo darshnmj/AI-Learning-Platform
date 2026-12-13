@@ -58,7 +58,7 @@ def document_list_create(request):
             
         #Extract the text from image
         elif document.file_type in ['jpg', 'jpeg', 'png']:
-            document.extrcted_text=extract_image_text(document.file.path)
+            document.extracted_text=extract_image_text(document.file.path)
         
         #Extract the text from Docx
         elif document.file_type == 'docx':

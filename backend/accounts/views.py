@@ -1,4 +1,4 @@
-from django.shortcuts import render
+
 from rest_framework.response import Response
 from .serializers import UserProfileSerializer
 from rest_framework.decorators import api_view,permission_classes

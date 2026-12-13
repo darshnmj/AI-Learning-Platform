@@ -17,7 +17,7 @@ def ask_question(request):
         return Response({
             'question': question,
             'answer': answer
-        }, status=200)
+        }, status=201)
         
     return Response(serializer.errors,status=400)
 
@@ -34,7 +34,7 @@ def conversations(request):
         serializer=ConversationSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(user=request.user)
-            return Response(serializer.data,status=200)
+            return Response(serializer.data,status=201)
         
     return Response(serializer.errors,status=400)
 
@@ -97,7 +97,7 @@ def conversation_message(request,conversation_id):
                     'user_message': user_data.data,
                     'assistant_message': assistant_data.data
                 },
-                status=200
+                status=201
             )
     return Response(serializer.errors,status=400)
             
@@ -114,7 +114,7 @@ def conversation_details(request,conversation_id):
     if not conversation:
         return Response(
             {'error': 'Conversation not found'},
-            status=400
+            status=404
         )
     
     if request.method == 'DELETE':

@@ -22,7 +22,7 @@ def course_list_create(request):
     
     if serializer.is_valid():
         serializer.save(user=request.user)
-        return Response(serializer.data,status=200)
+        return Response(serializer.data,status=201)
     
     return Response(serializer.errors,status=400)
 
@@ -74,7 +74,7 @@ def subject_list_create(request):
     
     if serializer.is_valid():
         serializer.save(user=request.user)
-        return Response(serializer.data,status=200)
+        return Response(serializer.data,status=201)
     
     return Response(serializer.errors,status=400)
 
@@ -127,7 +127,7 @@ def topic_list_create(request):
     
     if serializer.is_valid():
         serializer.save()
-        return Response(serializer.data,status=200)
+        return Response(serializer.data,status=201)
     
     return Response(serializer.errors,status=400)
 
@@ -180,7 +180,7 @@ def note_list_create(request):
     
     if serializer.is_valid():
         serializer.save(user=request.user)
-        return Response(serializer.data,status=200)
+        return Response(serializer.data,status=201)
     
     return Response(serializer.errors,status=400)
 

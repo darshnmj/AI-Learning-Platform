@@ -36,7 +36,7 @@ def assessment_list_create(request):
         serializer=AssessmentSerializer(data=request.data)
         if serializer.is_valid():
             serializer.save(user=request.user)
-            return Response(serializer.data,status=200)
+            return Response(serializer.data,status=201)
         
     return Response(serializer.errors,status=400)
 
@@ -109,7 +109,7 @@ def question_create(request,assessment_id):
 
     if serializer.is_valid():
         serializer.save(assessment=assessment)         #This assigns the question to the assessment we retrieved from the URL. Also, checking user=request.user ensures only the assessment owner can add questions.
-        return Response(serializer.data,status=200)
+        return Response(serializer.data,status=201)
     
     return Response(serializer.errors,status=400)
 
@@ -178,7 +178,7 @@ def start_assessment(request,assessment_id):
     )
     
     serializer=AssessmentAttemptSerializer(attempt)
-    return Response(serializer.data,status=200)
+    return Response(serializer.data,status=201)
 
 
 # Create the Save Answer view
@@ -290,7 +290,12 @@ def attempt_history(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def assessment_attempt_history(request,assessment_id):
-    assessment=get_object_or_404(Assessment,id=assessment_id)
+    assessment=get_object_or_404(
+        Assessment.objects.filter(
+            Q(user=request.user) | Q(is_published=True)                                #The history should show only the logged-in user's attempts, regardless of whether the assessment is published or private. For example: - Private assessment: Only its creator can access it, and they see only their own attempts. - Published assessment: Other users can also access it, but each user sees only their own attempts.
+        ),
+        id=assessment_id
+    )
     attempt=AssessmentAttempt.objects.filter(
         assessment=assessment,
         user=request.user

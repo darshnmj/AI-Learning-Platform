@@ -21,6 +21,13 @@ class CustomUserManager(BaseUserManager):
         extra_fields.setdefault('is_staff', True)
         extra_fields.setdefault('is_superuser', True)
         extra_fields.setdefault('is_active', True)
+        
+        if extra_fields.get('is_staff') is not True:
+            raise ValueError('Superuser must have is_staff=True.')
+
+        if extra_fields.get('is_superuser') is not True:
+            raise ValueError('Superuser must have is_superuser=True.')
+
 
         return self.create_user(email, password, **extra_fields)
 
@@ -61,7 +68,7 @@ class UserProfile(models.Model):
     user=models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name='profile')
     profile_picture=models.ImageField(upload_to='profile_pictures/',blank=True,null=True)
     bio=models.TextField(blank=True)
-    learning_prefernces=models.JSONField(default=dict,blank=True)
+    learning_preferences=models.JSONField(default=dict,blank=True)
     created_at=models.DateTimeField(auto_now_add=True)
     updated_at=models.DateTimeField(auto_now=True)
 
