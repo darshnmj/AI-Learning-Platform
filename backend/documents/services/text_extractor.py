@@ -13,19 +13,22 @@ def extract_pdf_text(file_path):
         extracted_text=''
         with pymupdf.open(file_path) as pdf:
             for page in pdf:
-                extracted_text += page.get_text()+'\n'
+                page_text=page.get_text().strip()
                 
-        extracted_text=extracted_text.strip()
+                if page_text:
+                    extracted_text+=page_text + '\n'
+                else:
+                    page_text=extract_scanned_pdf_text(page)
+                    extracted_text+=page_text + '\n'
 
-        # If no selectable text exists, use OCR
-        if not extracted_text:
-            extracted_text=extract_scanned_pdf_text(file_path)
-        
-        return extracted_text
+                
+        return extracted_text.strip()
 
     except pymupdf.FileDataError:
         raise ValueError('Invalid or corrupted PDF file.')
-    
+
+# Previously, OCR worked only when the entire PDF had no selectable text.
+# Now, each page is checked individually, so scanned pages in mixed PDFs are also processed using OCR.
     
 def extract_image_text(file_path):
     extracted_text=""
@@ -35,27 +38,40 @@ def extract_image_text(file_path):
     )
     return extracted_text.strip()
 
-def extract_scanned_pdf_text(file_path):
-    extracted_text=''
-    with pymupdf.open(file_path) as pdf:
-        for page in pdf:
-            pix=page.get_pixmap(
-                dpi=300,
-            )
-                # colorspace=pymupdf.csRGB,
-                # alpha=False
-            # image=Image.frombytes(
-            #     'RBG',
-            #     [pix.width,pix.height],
-            #     pix.samples
-            # )
-            image = Image.open(
-                io.BytesIO(pix.tobytes("png"))
-            )
-            extracted_text+=pytesseract.image_to_string(
-                image,lang='eng'
-            )+'\n'
+# def extract_scanned_pdf_text(file_path):
+#     extracted_text=''
+#     with pymupdf.open(file_path) as pdf:
+#         for page in pdf:
+#             pix=page.get_pixmap(
+#                 dpi=300,
+#             )
+#                 # colorspace=pymupdf.csRGB,
+#                 # alpha=False
+#             # image=Image.frombytes(
+#             #     'RBG',
+#             #     [pix.width,pix.height],
+#             #     pix.samples
+#             # )
+#             image = Image.open(
+#                 io.BytesIO(pix.tobytes("png"))
+#             )
+#             extracted_text+=pytesseract.image_to_string(
+#                 image,lang='eng'
+#             )+'\n'
     
+#     return extracted_text
+
+def extract_scanned_pdf_text(page):
+    pix = page.get_pixmap(dpi=300)
+
+    image = Image.open(
+        io.BytesIO(pix.tobytes("png"))
+    )
+
+    extracted_text = pytesseract.image_to_string(
+        image, lang='eng'
+    )
+
     return extracted_text
         
 def extract_docx_text(file_path):

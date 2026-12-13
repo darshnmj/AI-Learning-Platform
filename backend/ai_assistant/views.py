@@ -67,9 +67,9 @@ def conversation_message(request,conversation_id):
         if serializer.is_valid():
             content=serializer.validated_data['content']
 
-            conversation_history=conversation.messages.all().order_by('created_at')      #message is the related name and this is to get the conversation of the context 
-            # Save user's message
-            user_message=Message.objects.create(
+            conversation_history=list(conversation.messages.all().order_by('created_at'))      # list() fetches the database records immediately and stores them in a Python list., calling list() is primarily used to force immediate evaluation of a lazy QuerySet message is the related name and this is to get the conversation of the context 
+            # Save user's message                                                              # - QuerySet: Django waits until you actually need the messages to fetch them. - list(QuerySet): Django fetches the messages immediately and keeps them in a list.
+            user_message=Message.objects.create(                                               # list() here not for speed, but to make sure we capture the old conversation history before saving the new message.
                 conversation=conversation,
                 role='user',
                 content=content

@@ -16,6 +16,10 @@ def split_text_into_chunks(text,chunk_size=1000,overlap=200):
     return chunks
 
 def create_document_chunk(document):
+    # Add a check for empty text before processing:
+    if not document.extracted_text.strip():
+        return 0
+    
     DocumentChunk.objects.filter(document=document).delete()
     
     document_chunk=[]

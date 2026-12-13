@@ -40,10 +40,10 @@ def generate_answer(question, relevent_chunks,conversation_history=None):
     return response.text
 
 
-def generate_general_answer(question,converstation_history=None):
+def generate_general_answer(question,conversation_history=None):
     
     history='\n'.join(
-        f'{message.role}:{message.content}' for message in (converstation_history or [])
+        f'{message.role}:{message.content}' for message in (conversation_history or [])
     )
     
     prompt = f"""

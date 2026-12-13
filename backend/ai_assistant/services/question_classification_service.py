@@ -1,6 +1,12 @@
 # This will determine whether a question needs document knowledge (document) or a general response (general). (for HybridAI Chat)
 # use Gemini to classify the user's question.
 
+# The Question Classification Service decides whether a user's question needs information from uploaded documents or can be answered using general AI knowledge.
+# It classifies questions into two categories:
+# - general: Sends the question directly to Gemini for a normal response.
+# - document: Searches the user's uploaded documents, retrieves relevant chunks, and generates an answer using that context.
+
+
 from documents.services.embedding_service import client
 
 def classify_question(question,conversation_history=None):
