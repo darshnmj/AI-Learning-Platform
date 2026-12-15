@@ -176,4 +176,4 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
-
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
