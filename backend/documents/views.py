@@ -135,3 +135,31 @@ def document_detail(request,document_id):
         document.delete()
         return Response({'message':'document is deleted'},status=200)
     
+
+# This view allows an authenticated user to check the latest processing status of an uploaded document.
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def document_processing_status(request,document_id):
+    
+    job=DocumentProcessingJob.objects.filter(
+        document__id=document_id,
+        document__user=request.user
+    ).order_by('created_at').first()               #.first() because we want to retrieve one processing job, not a QuerySet containing multiple jobs.
+    if not job:
+        return Response(
+            {'error': 'Processing job not found.'},
+            status=404
+        )
+        
+    serializer=DocumentProcessingJobSerializer(job)
+    return Response(serializer.data,status=200)
+
+# Since DocumentProcessingJob doesn't have a user field, we use its ForeignKey relationship to reach the Document model.
+# document__id=document_id,
+# document__user=request.user
+# Django does this:
+# 1. Start with DocumentProcessingJob.
+# 2. Follow its document relationship to the Document model.
+# 3. Check whether the document's ID matches document_id.
+# 4. Check whether that document belongs to the currently logged-in user.
+# 5. Return the matching processing job.
