@@ -6,8 +6,9 @@ from  rest_framework.permissions import IsAuthenticated
 from rest_framework.parsers import MultiPartParser,FormParser,JSONParser
 from pathlib import Path
 from django.shortcuts import get_object_or_404
-from .services.text_extractor import extract_pdf_text,extract_image_text,extract_docx_text,extract_txt_text,extract_pptx_text,extract_xlsx_text
-from .services.text_chunker import create_document_chunk
+# from .services.text_extractor import extract_pdf_text,extract_image_text,extract_docx_text,extract_txt_text,extract_pptx_text,extract_xlsx_text
+# from .services.text_chunker import create_document_chunk
+from .tasks import process_document
 
 ALLOWED_FILE_TYPES = [
     'pdf',
@@ -52,36 +53,50 @@ def document_list_create(request):
             file_size=uploaded_file.size
             )
         
-        #Extract text from PDF and save it in database
-        if document.file_type == 'pdf':
-            document.extracted_text=extract_pdf_text(document.file.path)
+        # OLD CODE - REMOVE
+        # #Extract text from PDF and save it in database
+        # if document.file_type == 'pdf':
+        #     document.extracted_text=extract_pdf_text(document.file.path)
             
-        #Extract the text from image
-        elif document.file_type in ['jpg', 'jpeg', 'png']:
-            document.extracted_text=extract_image_text(document.file.path)
+        # #Extract the text from image
+        # elif document.file_type in ['jpg', 'jpeg', 'png']:
+        #     document.extracted_text=extract_image_text(document.file.path)
         
-        #Extract the text from Docx
-        elif document.file_type == 'docx':
-            document.extracted_text=extract_docx_text(document.file.path)
+        # #Extract the text from Docx
+        # elif document.file_type == 'docx':
+        #     document.extracted_text=extract_docx_text(document.file.path)
             
-        #Extract the text from txt
-        elif document.file_type == 'txt':
-            document.extracted_text=extract_txt_text(document.file.path)
+        # #Extract the text from txt
+        # elif document.file_type == 'txt':
+        #     document.extracted_text=extract_txt_text(document.file.path)
             
-        #Extract the text from pptx
-        elif document.file_type == 'pptx':
-            document.extracted_text=extract_pptx_text(document.file.path)
+        # #Extract the text from pptx
+        # elif document.file_type == 'pptx':
+        #     document.extracted_text=extract_pptx_text(document.file.path)
 
-        #Extract the text from xlsx
-        elif document.file_type == 'xlsx':
-            document.extracted_text=extract_xlsx_text(document.file.path)
+        # #Extract the text from xlsx
+        # elif document.file_type == 'xlsx':
+        #     document.extracted_text=extract_xlsx_text(document.file.path)
             
 
-        document.save(update_fields=['extracted_text'])
-        create_document_chunk(document)
+        # document.save(update_fields=['extracted_text'])
+        # create_document_chunk(document)
             
-            
-        return Response(serializer.data,status=201)
+        # NEW: Create a processing job
+        job = DocumentProcessingJob.objects.create(
+            document=document,
+            job_type='document_processing'
+        )
+        
+        # NEW: Send document processing task to Celery
+        process_document.delay(document.id,job.id)
+        
+        # NEW: Return document and processing job details
+        return Response({
+            'message': 'Document uploaded successfully. Processing has started.',
+            'document': DocumentSerializer(document).data,
+            'processing_job': DocumentProcessingJobSerializer(job).data
+        }, status=201)
     
     return Response(serializer.errors,status=400)
 

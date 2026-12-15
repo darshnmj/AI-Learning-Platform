@@ -49,6 +49,7 @@ class DocumentProcessingJob(models.Model):
         ('text_extraction','Text_Extraction'),
         ('chunking','Chunking'),
         ('embedding','Embedding'),
+        ('document_processing','Document Processing'),
     ]
     
     STATUS_CHOICES=[
