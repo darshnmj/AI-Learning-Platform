@@ -1,6 +1,6 @@
 
 from rest_framework.response import Response
-from .serializers import UserProfileSerializer
+from .serializers import UserProfileSerializer,UserRegistrationSerializer
 from rest_framework.decorators import api_view,permission_classes
 from rest_framework.permissions import IsAuthenticated,AllowAny
 from .models import UserProfile
@@ -27,3 +27,13 @@ def user_profile_view(request):
     
     return Response(serializer.errors,status=400)
     
+
+@api_view(['POST'])
+@permission_classes([AllowAny])
+def user_registration_view(request):
+    serializer=UserRegistrationSerializer(data=request.data)
+    if serializer.is_valid():
+        serializer.save()
+        return Response(serializer.data,status=201)
+    
+    return Response(serializer.errors,status=400)
