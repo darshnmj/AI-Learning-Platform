@@ -71,7 +71,7 @@ def assessment_performance(request):
     failed_attempts=attempts.filter(is_passed=False).count()
 
     performance=attempts.aggregate(
-        average_percentage=Avg('percentage'),                             #it returns the dictonary here 
+        average_percentage=Avg('percentage'),                             # it returns the dictonary here 
         highest_percentage=Max('percentage')
     )
     
