@@ -5,12 +5,13 @@ import Login from '../features/auth/Login'
 import Register from '../features/auth/Register'
 import Dashboard from '../features/dashboard/Dashboard'
 import Courses from '../features/learning/courses/Courses'
-
-import ProtectedRoute from './ProtectedRoute'
 import Subjects from '../features/learning/subjects/Subjects'
 import Topics from '../features/learning/topics/Topics'
 import Notes from '../features/learning/notes/Notes'
 import Documents from '../features/documents/Document'
+import AIAssistant from '../features/ai-assistant/AIAssistant'
+
+import ProtectedRoute from './ProtectedRoute'
 
 function AppRoutes() {
     return (
@@ -72,6 +73,15 @@ function AppRoutes() {
                     element={
                         <ProtectedRoute>
                             <Documents />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/ai-assistant"
+                    element={
+                        <ProtectedRoute>
+                            <AIAssistant />
                         </ProtectedRoute>
                     }
                 />
