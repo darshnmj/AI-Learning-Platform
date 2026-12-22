@@ -104,7 +104,7 @@ class QuestionCreateSerializer(serializers.ModelSerializer):
 class StudentQuestionSerializer(serializers.ModelSerializer):
     class Meta:
         model=Question
-        fields=['id','question_text','question_type','marks','order']
+        fields=['id','question_text','question_type','options','marks','order']
 
 
 class AssessmentAttemptSerializer(serializers.ModelSerializer):

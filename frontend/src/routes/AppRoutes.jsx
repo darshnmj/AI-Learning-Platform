@@ -10,6 +10,7 @@ import Topics from '../features/learning/topics/Topics'
 import Notes from '../features/learning/notes/Notes'
 import Documents from '../features/documents/Document'
 import AIAssistant from '../features/ai-assistant/AIAssistant'
+import Assessments from '../features/assessments/Assessments'
 
 import ProtectedRoute from './ProtectedRoute'
 
@@ -82,6 +83,14 @@ function AppRoutes() {
                     element={
                         <ProtectedRoute>
                             <AIAssistant />
+                        </ProtectedRoute>
+                    }
+                />
+                <Route
+                    path="/assessments"
+                    element={
+                        <ProtectedRoute>
+                            <Assessments />
                         </ProtectedRoute>
                     }
                 />
