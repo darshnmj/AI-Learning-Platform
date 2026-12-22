@@ -10,6 +10,7 @@ import ProtectedRoute from './ProtectedRoute'
 import Subjects from '../features/learning/subjects/Subjects'
 import Topics from '../features/learning/topics/Topics'
 import Notes from '../features/learning/notes/Notes'
+import Documents from '../features/documents/Document'
 
 function AppRoutes() {
     return (
@@ -40,7 +41,7 @@ function AppRoutes() {
                 />
 
                 <Route
-                    path="/courses"
+                    path="/subjects"
                     element={
                         <ProtectedRoute>
                             <Subjects />
@@ -49,7 +50,7 @@ function AppRoutes() {
                 />
 
                 <Route
-                    path="/courses"
+                    path="/topics"
                     element={
                         <ProtectedRoute>
                             <Topics />
@@ -58,10 +59,19 @@ function AppRoutes() {
                 />
 
                 <Route
-                    path="/courses"
+                    path="/notes"
                     element={
                         <ProtectedRoute>
                             <Notes />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/documents"
+                    element={
+                        <ProtectedRoute>
+                            <Documents />
                         </ProtectedRoute>
                     }
                 />
