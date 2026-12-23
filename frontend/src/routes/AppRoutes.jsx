@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
 import Login from '../features/auth/Login'
@@ -11,6 +10,7 @@ import Notes from '../features/learning/notes/Notes'
 import Documents from '../features/documents/Document'
 import AIAssistant from '../features/ai-assistant/AIAssistant'
 import Assessments from '../features/assessments/Assessments'
+import Analytics from '../features/analytics/Analytics'
 
 import ProtectedRoute from './ProtectedRoute'
 
@@ -86,11 +86,21 @@ function AppRoutes() {
                         </ProtectedRoute>
                     }
                 />
+
                 <Route
                     path="/assessments"
                     element={
                         <ProtectedRoute>
                             <Assessments />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/analytics"
+                    element={
+                        <ProtectedRoute>
+                            <Analytics />
                         </ProtectedRoute>
                     }
                 />

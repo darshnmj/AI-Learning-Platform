@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router-dom'
 
 function Sidebar() {
     return (
@@ -6,13 +7,41 @@ function Sidebar() {
 
             <nav>
                 <ul>
-                    <li>Dashboard</li>
-                    <li>Courses</li>
-                    <li>Subjects</li>
-                    <li>Documents</li>
-                    <li>AI Assistant</li>
-                    <li>Assessments</li>
-                    <li>Analytics</li>
+                    <li>
+                        <NavLink to="/dashboard">Dashboard</NavLink>
+                    </li>
+
+                    <li>
+                        <NavLink to="/courses">Courses</NavLink>
+                    </li>
+
+                    <li>
+                        <NavLink to="/subjects">Subjects</NavLink>
+                    </li>
+
+                    <li>
+                        <NavLink to="/topics">Topics</NavLink>
+                    </li>
+
+                    <li>
+                        <NavLink to="/notes">Notes</NavLink>
+                    </li>
+
+                    <li>
+                        <NavLink to="/documents">Documents</NavLink>
+                    </li>
+
+                    <li>
+                        <NavLink to="/ai-assistant">AI Assistant</NavLink>
+                    </li>
+
+                    <li>
+                        <NavLink to="/assessments">Assessments</NavLink>
+                    </li>
+
+                    <li>
+                        <NavLink to="/analytics">Analytics</NavLink>
+                    </li>
                 </ul>
             </nav>
         </aside>
